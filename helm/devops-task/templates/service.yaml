@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: devops-task
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: devops-task
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    app.kubernetes.io/name: devops-task
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http

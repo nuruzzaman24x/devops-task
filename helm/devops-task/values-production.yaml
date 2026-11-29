@@ -1,0 +1,22 @@
+# Overrides for the production environment: more replicas, higher resource
+# ceilings, quieter logging.
+replicaCount: 3
+
+config:
+  appEnv: "production"
+  logLevel: "WARNING"
+
+autoscaling:
+  minReplicas: 3
+  maxReplicas: 8
+
+ingress:
+  host: devops-task.local.com
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

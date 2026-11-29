@@ -1,0 +1,21 @@
+# Overrides for the staging environment.
+replicaCount: 2
+
+config:
+  appEnv: "staging"
+  logLevel: "INFO"
+
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 3
+
+ingress:
+  host: staging.devops-task.local.com
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi

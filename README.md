@@ -379,3 +379,11 @@ A playbook (`ansible/playbook.yml`) applies basic hardening (SSH key-only
 login, `ufw` firewall, automatic security updates) to a target server and
 installs `scripts/system_health.sh` as a recurring systemd timer. Usage and
 details: [`ansible/README.md`](ansible/README.md).
+
+## 21. Helm chart (bonus)
+
+The Kubernetes manifests in `k8s/` are also packaged as a Helm chart
+(`helm/devops-task/`) with separate `values-staging.yaml` and
+`values-production.yaml` files (different replica counts, resource limits,
+log level, and ingress host per environment). The Secret stays out-of-band
+either way. Usage: [`helm/devops-task/README.md`](helm/devops-task/README.md).
