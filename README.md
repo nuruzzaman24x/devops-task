@@ -348,3 +348,18 @@ added on the local Kubernetes cluster (branches `feat/k8s-monitoring` and
   ![Discord alert notification](docs/screenshots/discord-alert.jpg)
 
 Setup steps and prerequisites: [`k8s-monitoring/README.md`](k8s-monitoring/README.md).
+
+## 18. Health script webhook alerts
+
+`scripts/system_health.sh` optionally sends a summary to a Slack-compatible
+webhook (Discord supports this via the webhook URL's `/slack` suffix) whenever
+the exit status is warning or critical. The webhook URL is read from the
+`ALERT_WEBHOOK_URL` environment variable, never hardcoded or committed.
+
+```bash
+export ALERT_WEBHOOK_URL="https://discord.com/api/webhooks/<id>/<token>/slack"
+./scripts/system_health.sh --cpu 1 --mem 1 --disk 1   # low thresholds to force a test alert
+```
+
+A missing or unreachable webhook only prints a notice to stderr; it never
+changes the script's exit code.

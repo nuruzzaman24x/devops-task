@@ -11,6 +11,27 @@ JSON=0
 LOG_FILE="health_log.txt"
 MAX_BYTES=1048576               # rotate when the log exceeds 1 MB
 KEEP=5                          # number of rotated files to keep
+WEBHOOK_URL="${ALERT_WEBHOOK_URL:-}"   # optional: Slack/Discord webhook, read from env
+
+# Send a warning/critical summary to a Slack-compatible webhook (Discord supports
+# this via the /slack suffix on its webhook URL). Never fails the script: a
+# missing/unreachable webhook only prints a notice, it does not change the exit code.
+send_webhook_alert() {
+  local label=$1 host=$2; shift 2
+  local lines=("$@")
+  [ -n "$WEBHOOK_URL" ] || return 0
+  command -v curl >/dev/null 2>&1 || { echo "curl not found, skipping webhook alert" >&2; return 0; }
+
+  local text="*[${label^^}]* on \`${host}\`"
+  local w
+  for w in "${lines[@]+"${lines[@]}"}"; do
+    text+=$'\n'"${w}"
+  done
+
+  local payload
+  payload=$(printf '{"text":"%s"}' "$(json_escape "$text")")
+  curl -fsS -X POST -H 'Content-Type: application/json' -d "$payload" "$WEBHOOK_URL"     >/dev/null 2>&1 || echo "Webhook alert failed to send" >&2
+}
 
 usage() {
   cat <<USAGE
@@ -107,7 +128,9 @@ rotate_log() {
   mv -f "$LOG_FILE" "${LOG_FILE}.1"
 }
 
-json_escape() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+json_escape() {
+  printf '%s' "$1" | sed ':a;N;$!ba; s/\\/\\\\/g; s/"/\\"/g; s/\n/\\n/g'
+}
 
 # ---- Build the log entry ----
 if [ "$JSON" -eq 1 ]; then
@@ -142,5 +165,10 @@ echo "$ENTRY" >> "$LOG_FILE"
 # ---- Console output ----
 echo "$ENTRY"
 for w in "${WARNINGS[@]+"${WARNINGS[@]}"}"; do echo "$w"; done
+
+# ---- Webhook alert (only when warning or critical) ----
+if [ "$STATUS" -ge 1 ]; then
+  send_webhook_alert "$LABEL" "$HOST" "${WARNINGS[@]+"${WARNINGS[@]}"}"
+fi
 
 exit "$STATUS"
