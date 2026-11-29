@@ -19,3 +19,14 @@ Read the Grafana password with:
 `kubectl -n devops-task-monitoring get secret grafana-admin -o jsonpath="{.data.admin-password}" | base64 -d`
 
 The Grafana password is never committed. Add the MetalLB address of the new Service to your hosts file for the domain.
+
+## Additional UIs
+
+Besides Grafana, two more UIs are exposed through the same ingress-nginx + cert-manager
+TLS pattern:
+
+- **Prometheus**: `https://prometheus.devops-task.local.com` — raw metrics query, targets, and alert rules.
+- **Alertmanager**: `https://alertmanager.devops-task.local.com` — active alerts and silences.
+
+Add the same MetalLB address to your hosts file for both domains:
+`172.17.0.16  prometheus.devops-task.local.com  alertmanager.devops-task.local.com`
