@@ -30,3 +30,25 @@ TLS pattern:
 
 Add the same MetalLB address to your hosts file for both domains:
 `172.17.0.16  prometheus.devops-task.local.com  alertmanager.devops-task.local.com`
+
+## Alertmanager → Discord routing
+
+Alerts are routed to a Discord channel using Discord's Slack-compatible webhook
+endpoint (webhook URL + `/slack` suffix), configured via an `AlertmanagerConfig`
+custom resource (`k8s-monitoring/alertmanager-config.yaml`). The webhook URL is
+stored as a Kubernetes Secret (`discord-webhook`), never committed to git.
+
+```bash
+kubectl -n devops-task-monitoring create secret generic discord-webhook \
+  --from-literal=url="<your-discord-webhook-url>/slack"
+kubectl apply -f k8s-monitoring/alertmanager-config.yaml
+```
+
+Tested end-to-end by posting a manual alert directly to the Alertmanager API:
+
+```bash
+kubectl -n devops-task-monitoring port-forward svc/kps-kube-prometheus-stack-alertmanager 9093:9093 &
+curl -XPOST http://localhost:9093/api/v2/alerts -H "Content-Type: application/json" -d '[...]'
+```
+
+![Discord alert notification](../docs/screenshots/discord-alert.jpg)

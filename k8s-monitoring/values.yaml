@@ -26,3 +26,8 @@ alertmanager:
   alertmanagerSpec:
     resources:
       requests: { cpu: 10m, memory: 50Mi }
+    alertmanagerConfigSelector:
+      matchLabels:
+        alertmanagerConfig: devops-task
+    alertmanagerConfigMatcherStrategy:
+      type: None   # let AlertmanagerConfig match alerts from any namespace
