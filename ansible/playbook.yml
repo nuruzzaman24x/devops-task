@@ -1,0 +1,114 @@
+---
+- name: Basic server hardening and health script deployment
+  hosts: devops_servers
+  become: true
+  vars:
+    health_script_src: ../scripts/system_health.sh
+    health_script_dest: /usr/local/bin/system_health.sh
+
+  tasks:
+    # ---------------------------------------------------------------
+    # Hardening
+    # ---------------------------------------------------------------
+    - name: Ensure unattended-upgrades is installed (automatic security patches)
+      apt:
+        name: unattended-upgrades
+        state: present
+        update_cache: true
+
+    - name: Enable unattended-upgrades
+      copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+
+    - name: Disable SSH root login
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PermitRootLogin'
+        line: 'PermitRootLogin no'
+      notify: restart sshd
+
+    - name: Disable SSH password authentication (key-only login)
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PasswordAuthentication'
+        line: 'PasswordAuthentication no'
+      notify: restart sshd
+
+    - name: Install ufw firewall
+      apt:
+        name: ufw
+        state: present
+
+    - name: Allow SSH through ufw
+      community.general.ufw:
+        rule: allow
+        port: '22'
+        proto: tcp
+
+    - name: Allow the app port through ufw
+      community.general.ufw:
+        rule: allow
+        port: '8080'
+        proto: tcp
+
+    - name: Enable ufw
+      community.general.ufw:
+        state: enabled
+        policy: deny
+
+    # ---------------------------------------------------------------
+    # Health script deployment
+    # ---------------------------------------------------------------
+    - name: Copy system_health.sh to the server
+      copy:
+        src: "{{ health_script_src }}"
+        dest: "{{ health_script_dest }}"
+        mode: '0755'
+        owner: root
+        group: root
+
+    - name: Install systemd service for the health script
+      copy:
+        dest: /etc/systemd/system/system-health.service
+        content: |
+          [Unit]
+          Description=Run system_health.sh once
+
+          [Service]
+          Type=oneshot
+          ExecStart={{ health_script_dest }} --log-file /var/log/health_log.txt
+
+    - name: Install systemd timer (every 5 minutes)
+      copy:
+        dest: /etc/systemd/system/system-health.timer
+        content: |
+          [Unit]
+          Description=Run system_health.sh every 5 minutes
+
+          [Timer]
+          OnBootSec=1min
+          OnUnitActiveSec=5min
+
+          [Install]
+          WantedBy=timers.target
+      notify: reload systemd
+
+    - name: Enable and start the health check timer
+      systemd:
+        name: system-health.timer
+        enabled: true
+        state: started
+        daemon_reload: true
+
+  handlers:
+    - name: restart sshd
+      service:
+        name: ssh
+        state: restarted
+
+    - name: reload systemd
+      systemd:
+        daemon_reload: true

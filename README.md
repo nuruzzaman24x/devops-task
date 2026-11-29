@@ -372,3 +372,10 @@ On every push to `main`, after the image is built and pushed:
 - **Syft** (via `anchore/sbom-action`) generates an SPDX-format SBOM of the
   image, uploaded as a workflow artifact (`sbom-<version>`, 90-day retention)
   for dependency/vulnerability auditing without re-pulling the image.
+
+## 20. Ansible: server hardening + health script (bonus)
+
+A playbook (`ansible/playbook.yml`) applies basic hardening (SSH key-only
+login, `ufw` firewall, automatic security updates) to a target server and
+installs `scripts/system_health.sh` as a recurring systemd timer. Usage and
+details: [`ansible/README.md`](ansible/README.md).
