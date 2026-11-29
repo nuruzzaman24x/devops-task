@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: devops-task-config
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: devops-task
+data:
+  PORT: "{{ .Values.config.port }}"
+  LOG_LEVEL: "{{ .Values.config.logLevel }}"
+  APP_ENV: "{{ .Values.config.appEnv }}"

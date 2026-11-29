@@ -1,0 +1,43 @@
+# Default values for devops-task. Overridden per environment in
+# values-staging.yaml and values-production.yaml.
+
+image:
+  repository: ghcr.io/nuruzzaman24x/devops-task
+  tag: "0.3.0"
+  pullPolicy: IfNotPresent
+
+replicaCount: 2
+
+namespace: devops-task
+
+config:
+  logLevel: "INFO"
+  appEnv: "k8s-local"
+  port: 8080
+
+otel:
+  endpoint: "http://jaeger:4317"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
+autoscaling:
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
+
+ingress:
+  className: nginx
+  host: devops-task.local.com
+
+service:
+  type: ClusterIP
+  port: 80
+
+secret:
+  name: devops-task-secret   # created out-of-band; see k8s/create-secret.sh
