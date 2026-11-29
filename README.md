@@ -347,6 +347,15 @@ added on the local Kubernetes cluster (branches `feat/k8s-monitoring` and
 
   ![Discord alert notification](docs/screenshots/discord-alert.jpg)
 
+Grafana's `Kubernetes / Compute Resources / Namespace (Pods)` dashboard, showing
+live CPU/memory metrics scraped from the `devops-task` namespace:
+
+![Kubernetes Grafana pods dashboard](docs/screenshots/k8s-grafana-pods.jpg)
+
+A trace captured by Jaeger for a `GET /` request, showing the span breakdown:
+
+![Jaeger trace detail](docs/screenshots/jaeger-trace.jpg)
+
 Setup steps and prerequisites: [`k8s-monitoring/README.md`](k8s-monitoring/README.md).
 
 ## 18. Health script webhook alerts
