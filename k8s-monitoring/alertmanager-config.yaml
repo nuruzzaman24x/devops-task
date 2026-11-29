@@ -1,0 +1,24 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: discord-routing
+  namespace: devops-task-monitoring
+  labels:
+    alertmanagerConfig: devops-task   # must match values.yaml selector below
+spec:
+  route:
+    receiver: discord
+    groupBy: ["alertname"]
+    groupWait: 10s
+    groupInterval: 5m
+    repeatInterval: 3h
+  receivers:
+    - name: discord
+      slackConfigs:
+        - apiURL:
+            name: discord-webhook
+            key: url
+          channel: "#general"
+          sendResolved: true
+          title: "{{ .CommonAnnotations.summary }}"
+          text: "{{ .CommonAnnotations.description }}"

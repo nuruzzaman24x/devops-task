@@ -342,5 +342,9 @@ added on the local Kubernetes cluster (branches `feat/k8s-monitoring` and
   - Prometheus: `https://prometheus.devops-task.local.com`
   - Alertmanager: `https://alertmanager.devops-task.local.com`
   - Jaeger: `https://jaeger.devops-task.local.com`
+- **Alertmanager routes alerts to Discord** via a Slack-compatible webhook
+  (`k8s-monitoring/alertmanager-config.yaml`), tested end-to-end:
+
+  ![Discord alert notification](docs/screenshots/discord-alert.jpg)
 
 Setup steps and prerequisites: [`k8s-monitoring/README.md`](k8s-monitoring/README.md).
