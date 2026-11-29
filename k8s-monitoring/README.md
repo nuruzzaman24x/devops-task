@@ -28,8 +28,9 @@ TLS pattern:
 - **Prometheus**: `https://prometheus.devops-task.local.com` — raw metrics query, targets, and alert rules.
 - **Alertmanager**: `https://alertmanager.devops-task.local.com` — active alerts and silences.
 
-Add the same MetalLB address to your hosts file for both domains:
-`172.17.0.16  prometheus.devops-task.local.com  alertmanager.devops-task.local.com`
+All four UIs (Grafana, Jaeger, Prometheus, Alertmanager) share the same MetalLB address. Add one combined hosts file entry covering all of them:
+
+`172.17.0.16 grafana.devops-task.local.com jaeger.devops-task.local.com alertmanager.devops-task.local.com prometheus.devops-task.local.com`
 
 ## Alertmanager → Discord routing
 
