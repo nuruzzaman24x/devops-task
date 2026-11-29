@@ -363,3 +363,12 @@ export ALERT_WEBHOOK_URL="https://discord.com/api/webhooks/<id>/<token>/slack"
 
 A missing or unreachable webhook only prints a notice to stderr; it never
 changes the script's exit code.
+## 19. Image signing and SBOM (bonus)
+
+On every push to `main`, after the image is built and pushed:
+- **Cosign** signs the image keylessly using GitHub's OIDC identity (no private
+  key to manage or leak). Verify with:
+  `cosign verify --certificate-identity-regexp ".*" --certificate-oidc-issuer https://token.actions.githubusercontent.com <image>@<digest>`
+- **Syft** (via `anchore/sbom-action`) generates an SPDX-format SBOM of the
+  image, uploaded as a workflow artifact (`sbom-<version>`, 90-day retention)
+  for dependency/vulnerability auditing without re-pulling the image.

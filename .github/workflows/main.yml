@@ -50,6 +50,7 @@ jobs:
             type=raw,value=${{ steps.ver.outputs.version }}
 
       - name: Build and push (amd64 + arm64)
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
@@ -61,6 +62,30 @@ jobs:
             APP_VERSION=${{ steps.ver.outputs.version }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign image (keyless, GitHub OIDC)
+        env:
+          COSIGN_EXPERIMENTAL: "1"
+        run: |
+          cosign sign --yes \
+            "${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}@${{ steps.build.outputs.digest }}"
+
+      - name: Generate SBOM (Syft, SPDX format)
+        uses: anchore/sbom-action@v0
+        with:
+          image: "${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}@${{ steps.build.outputs.digest }}"
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-${{ steps.ver.outputs.version }}
+          path: sbom.spdx.json
+          retention-days: 90
 
   deploy:
     name: Deploy to EC2 (SSM), smoke test, rollback
