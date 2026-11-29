@@ -322,3 +322,25 @@ A real production setup with a load balancer (about 18) and two instances would 
 ## 16. Use of AI tools
 
 I used an AI assistant (Claude) throughout this task for guidance, drafting configuration and troubleshooting, working step by step in my own terminal. I ran every command, read the outputs, and decided what to commit. Examples of problems we debugged together: Trivy CRITICAL findings fixed by bumping the base image, and an OIDC "not authorized" error caused by GitHub's new `sub` claim format. I can explain each part of the submission.
+
+## 17. Kubernetes monitoring bonus (kube-prometheus-stack, Jaeger tracing)
+
+On top of the mandatory Docker Compose observability stack, three bonus items were
+added on the local Kubernetes cluster (branches `feat/k8s-monitoring` and
+`feat/otel-jaeger-tracing`, merged to `main`):
+
+- **kube-prometheus-stack** (Prometheus + Grafana + Alertmanager) deployed via Helm
+  into the `devops-task-monitoring` namespace (`k8s-monitoring/values.yaml`).
+- **Distributed tracing**: the app is instrumented with OpenTelemetry
+  (`opentelemetry-instrumentation-fastapi`) and exports traces over OTLP/gRPC to
+  Jaeger, deployed in the `devops-task` namespace
+  (`k8s-monitoring/jaeger/jaeger.yaml`). Tracing only activates when
+  `OTEL_EXPORTER_OTLP_ENDPOINT` is set, so the app behaves unchanged in Docker Compose.
+- All three UIs are exposed through the same ingress-nginx + cert-manager TLS pattern,
+  on a dedicated MetalLB address (`k8s-monitoring/ingress-lb-service.yaml`):
+  - Grafana: `https://grafana.devops-task.local.com`
+  - Prometheus: `https://prometheus.devops-task.local.com`
+  - Alertmanager: `https://alertmanager.devops-task.local.com`
+  - Jaeger: `https://jaeger.devops-task.local.com`
+
+Setup steps and prerequisites: [`k8s-monitoring/README.md`](k8s-monitoring/README.md).
